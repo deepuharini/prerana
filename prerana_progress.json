@@ -1,0 +1,24 @@
+{
+  "sessions": 3,
+  "avg_score": 82,
+  "saved_phrases": [
+    {
+      "date": "Dec 15, 06:36 PM",
+      "original": "Did you have your dinner?",
+      "improved": "Have you had your dinner yet?",
+      "word": "Appetizing"
+    },
+    {
+      "date": "Dec 15, 06:36 PM",
+      "original": "hi hi",
+      "improved": "Hello! I am ready to start practicing.",
+      "word": "Enthusiastic"
+    },
+    {
+      "date": "Dec 15, 06:27 PM",
+      "original": "Hi.",
+      "improved": "Hello, Prerana! I am ready to practice.",
+      "word": "Enthusiastic"
+    }
+  ]
+}

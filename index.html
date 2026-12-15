@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Prerana – Your Personal English Teacher</title>
+<style>
+  :root {
+    --bg-grad: linear-gradient(150deg, #f3e8ff 0%, #fce7f3 38%, #fff7ed 72%, #e0f2fe 100%);
+    --text: #1e1b4b;
+    --muted: #64748b;
+    --pink: #ec4899;
+    --shadow: 0 10px 30px rgba(139, 92, 246, 0.10);
+  }
+  * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+  body { margin: 0; background: var(--bg-grad); min-height: 100vh; color: var(--text); }
+  .hidden { display: none !important; }
+
+  .auth-wrap { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; }
+  .auth-card { background: #fff; border-radius: 30px; padding: 32px; width: 100%; max-width: 420px; box-shadow: 0 20px 50px rgba(236,72,153,0.16); text-align: center; }
+  .auth-card input, .auth-card select { width: 100%; padding: 12px 16px; border-radius: 16px; border: 1.5px solid #f3e8ff; background: #faf5ff; margin: 8px 0; font-size: 14px; outline: none; }
+  .btn-grad { background: linear-gradient(135deg, #8b5cf6, #ec4899); color: #fff; border: none; border-radius: 999px; padding: 13px 24px; font-weight: 700; font-size: 15px; cursor: pointer; width: 100%; margin-top: 10px; box-shadow: 0 8px 20px rgba(236,72,153,0.3); }
+
+  .shell { max-width: 960px; margin: 0 auto; padding: 18px 16px 105px; }
+  .header-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+  .user-chip { display: flex; align-items: center; gap: 12px; }
+  .user-pic { width: 46px; height: 46px; border-radius: 50%; background: linear-gradient(135deg, #f472b6, #8b5cf6); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 18px; }
+  .streak-pill { background: #fff; padding: 8px 15px; border-radius: 999px; font-weight: 800; font-size: 13px; color: #16a34a; box-shadow: var(--shadow); }
+
+  .week-strip { background: rgba(255,255,255,0.92); border-radius: 24px; padding: 14px 16px; margin-bottom: 16px; box-shadow: var(--shadow); }
+  .week-days { display: grid; grid-template-columns: repeat(7, 1fr); text-align: center; gap: 6px; margin-top: 8px; }
+  .day-pill { padding: 8px 4px; border-radius: 16px; font-size: 13px; font-weight: 700; color: var(--muted); }
+  .day-pill.today { background: linear-gradient(135deg, #f43f5e, #ec4899); color: #fff; }
+
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+  .card { background: #fff; border-radius: 26px; padding: 20px; box-shadow: var(--shadow); margin-bottom: 16px; }
+  .card-peach { background: linear-gradient(135deg, #ffedd5 0%, #fed7aa 100%); border-radius: 26px; padding: 20px; margin-bottom: 16px; }
+  .card-lavender { background: linear-gradient(135deg, #ede9fe 0%, #f5d0fe 100%); border-radius: 26px; padding: 20px; margin-bottom: 16px; }
+  .btn-white { background: #fff; color: var(--text); border: none; border-radius: 999px; padding: 11px 22px; font-weight: 700; font-size: 14px; cursor: pointer; width: 100%; margin-top: 12px; }
+
+  .rings-wrap { display: flex; align-items: center; justify-content: space-around; flex-wrap: wrap; gap: 16px; padding: 10px 0; }
+  .legend-item { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; margin-bottom: 8px; }
+  .dot { width: 14px; height: 7px; border-radius: 999px; display: inline-block; }
+
+  .bar-chart { display: flex; align-items: flex-end; justify-content: space-between; height: 145px; padding: 16px 10px 6px; background: #f8fafc; border-radius: 20px; margin-top: 10px; }
+  .bar-col { display: flex; flex-direction: column; align-items: center; gap: 6px; flex: 1; }
+  .bar-stick { width: 26px; background: linear-gradient(180deg, #3b82f6, #6366f1); border-radius: 10px 10px 4px 4px; transition: height 0.5s; min-height: 16px; }
+
+  /* PRERANA FACE & LIP TALKING STAGE */
+  .live-stage { background: linear-gradient(180deg, #fdf4ff 0%, #fff1f2 50%, #ffffff 100%); border-radius: 30px; padding: 22px; text-align: center; box-shadow: 0 15px 40px rgba(236,72,153,0.14); border: 2px solid #fce7f3; }
+  .prerana-avatar-ring { width: 210px; height: 210px; margin: 0 auto 10px; border-radius: 50%; padding: 7px; background: linear-gradient(135deg, #ec4899, #8b5cf6, #06b6d4); position: relative; transition: transform 0.3s; }
+  .prerana-avatar-ring.speaking { animation: pulseSpeak 1s infinite ease-in-out; }
+  .prerana-avatar-ring.listening { animation: pulseListen 1.2s infinite ease-in-out; }
+  @keyframes pulseSpeak { 0%, 100% { transform: scale(1.02); box-shadow: 0 0 0 6px rgba(236,72,153,0.3), 0 0 24px rgba(236,72,153,0.5); } 50% { transform: scale(1.07); box-shadow: 0 0 0 16px rgba(236,72,153,0), 0 0 38px rgba(236,72,153,0.7); } }
+  @keyframes pulseListen { 0%, 100% { transform: scale(1); box-shadow: 0 0 0 4px rgba(16,185,129,0.3); } 50% { transform: scale(1.04); box-shadow: 0 0 0 14px rgba(16,185,129,0); } }
+
+  .prerana-photo-container { width: 100%; height: 100%; border-radius: 50%; overflow: hidden; position: relative; background: #fdf4ff; border: 3px solid #fff; }
+  .prerana-img { width: 100%; height: 100%; object-fit: cover; object-position: center 22%; display: block; }
+
+  .talking-lips {
+    position: absolute;
+    top: 41.5%; left: 50%;
+    width: 24px; height: 13px;
+    background: #be123c;
+    border: 1.5px solid #fda4af;
+    border-radius: 50%;
+    transform: translate(-50%, -50%) scaleY(0.1);
+    opacity: 0;
+    pointer-events: none;
+  }
+  .speaking .talking-lips {
+    opacity: 0.92;
+    animation: lipSyncMove 0.25s infinite alternate ease-in-out;
+  }
+  @keyframes lipSyncMove {
+    0% { transform: translate(-50%, -50%) scaleX(1.05) scaleY(0.2); }
+    50% { transform: translate(-50%, -50%) scaleX(0.92) scaleY(0.8); }
+    100% { transform: translate(-50%, -50%) scaleX(1.0) scaleY(1.2); }
+  }
+
+  .wave-visualizer { display: flex; justify-content: center; gap: 5px; height: 24px; align-items: center; margin: 6px auto 10px; opacity: 0.35; }
+  .speaking .wave-visualizer, .listening .wave-visualizer { opacity: 1; }
+  .wave-bar { width: 5px; height: 6px; background: #ec4899; border-radius: 99px; }
+  .speaking .wave-bar:nth-child(1) { animation: danceWave 0.45s infinite 0.05s; }
+  .speaking .wave-bar:nth-child(2) { animation: danceWave 0.38s infinite 0.15s; }
+  .speaking .wave-bar:nth-child(3) { animation: danceWave 0.52s infinite 0.00s; }
+  .speaking .wave-bar:nth-child(4) { animation: danceWave 0.42s infinite 0.22s; }
+  .speaking .wave-bar:nth-child(5) { animation: danceWave 0.36s infinite 0.10s; }
+  .listening .wave-bar { background: #10b981; }
+  .listening .wave-bar:nth-child(1) { animation: danceWave 0.55s infinite 0.1s; }
+  .listening .wave-bar:nth-child(2) { animation: danceWave 0.48s infinite 0.2s; }
+  .listening .wave-bar:nth-child(3) { animation: danceWave 0.62s infinite 0.0s; }
+  .listening .wave-bar:nth-child(4) { animation: danceWave 0.50s infinite 0.15s; }
+  .listening .wave-bar:nth-child(5) { animation: danceWave 0.58s infinite 0.25s; }
+  @keyframes danceWave { 0%, 100% { height: 6px; } 50% { height: 24px; } }
+
+  .call-status-badge { display: inline-block; padding: 7px 16px; border-radius: 999px; font-size: 13px; font-weight: 700; background: #fce7f3; color: #db2777; margin-bottom: 10px; }
+  .live-captions { background: #fff; border-radius: 20px; padding: 14px 16px; min-height: 80px; max-height: 210px; overflow-y: auto; text-align: left; font-size: 14px; line-height: 1.55; margin: 12px 0; border: 1.5px solid #f3e8ff; }
+  .gentle-fix { background: #fffbeb; border-left: 4px solid #f59e0b; padding: 12px 14px; border-radius: 16px; text-align: left; font-size: 13.5px; margin-top: 12px; }
+
+  .quiz-header-pink { background: linear-gradient(135deg, #ec4899, #f43f5e); color: #fff; padding: 18px 22px; border-radius: 24px; margin-bottom: 14px; }
+  .quiz-opt { background: #fff; border: 2px solid #f1f5f9; border-radius: 16px; padding: 12px 16px; margin-bottom: 8px; cursor: pointer; font-weight: 600; display: flex; justify-content: space-between; align-items: center; }
+  .quiz-opt:hover { border-color: #ec4899; }
+  .quiz-opt.correct { border-color: #10b981; background: #ecfdf5; color: #065f46; }
+  .quiz-opt.wrong { border-color: #ef4444; background: #fef2f2; color: #991b1b; }
+
+  .bottom-nav { position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%); background: rgba(255,255,255,0.96); backdrop-filter: blur(12px); padding: 8px 16px; border-radius: 999px; box-shadow: 0 12px 35px rgba(139,92,246,0.2); display: flex; gap: 10px; align-items: center; z-index: 50; }
+  .nav-btn { border: none; background: transparent; color: var(--muted); padding: 10px 14px; border-radius: 999px; font-weight: 700; font-size: 13px; cursor: pointer; display: flex; align-items: center; gap: 6px; }
+  .nav-btn.active { background: #fce7f3; color: #db2777; }
+  .nav-live-orb { width: 56px; height: 56px; border-radius: 50%; background: linear-gradient(135deg, #8b5cf6, #ec4899); color: #fff; border: 3px solid #fff; padding: 0; overflow: hidden; cursor: pointer; box-shadow: 0 8px 20px rgba(236,72,153,0.45); }
+</style>
+</head>
+<body>
+
+<div id="auth-screen" class="auth-wrap">
+  <div class="auth-card">
+    <img src="/prerana-avatar" style="width:110px; height:110px; border-radius:50%; border:3px solid #ec4899; object-fit:cover; object-position:center 22%; margin-bottom:8px;" />
+    <h2 style="margin:0; color:#7c3aed;">Prerana</h2>
+    <p style="color:#64748b; font-size:14px; margin:4px 0 18px;">Your Live Personal AI English Teacher</p>
+    <div style="display:flex; gap:8px; margin-bottom:12px;">
+      <button id="btn-mode-login" onclick="setAuthMode('login')" style="flex:1; padding:9px; border-radius:999px; border:none; background:#fce7f3; color:#db2777; font-weight:700; cursor:pointer;">Log In</button>
+      <button id="btn-mode-signup" onclick="setAuthMode('signup')" style="flex:1; padding:9px; border-radius:999px; border:none; background:#f8fafc; color:#64748b; font-weight:700; cursor:pointer;">Sign Up</button>
+    </div>
+    <div id="signup-extra" class="hidden">
+      <input type="text" id="in-name" placeholder="Your Name (e.g., Harini)" />
+      <select id="in-level">
+        <option>Beginner</option><option>Elementary</option><option>Intermediate</option><option>Upper-Intermediate</option><option>Advanced</option>
+      </select>
+      <select id="in-goal">
+        <option>Speak English Fluently</option><option>College & Career Interviews</option><option>Academic & Exam Success</option><option>Everyday Conversation</option>
+      </select>
+    </div>
+    <input type="email" id="in-email" placeholder="Email address" />
+    <input type="password" id="in-pass" placeholder="Password" />
+    <div id="auth-err" style="color:#ef4444; font-size:13px; margin-top:6px;"></div>
+    <button class="btn-grad" onclick="doAuth()">Meet Prerana ✨</button>
+  </div>
+</div>
+
+<div id="app-shell" class="shell hidden">
+  <div class="header-row">
+    <div class="user-chip">
+      <div class="user-pic" id="avatar-initial">H</div>
+      <div>
+        <div style="font-size:12px; color:var(--muted);">Hello,</div>
+        <div style="font-size:19px; font-weight:800;" id="hdr-name">Harini</div>
+      </div>
+    </div>
+    <div class="streak-pill" id="hdr-streak">🔥 1 Day Streak</div>
+  </div>
+
+  <!-- 1. LIVE CALL WITH PRERANA TAB -->
+  <div id="tab-live">
+    <div class="live-stage" id="live-stage-box">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; flex-wrap:wrap; gap:8px;">
+        <select id="live-scenario" style="padding:8px 14px; border-radius:999px; border:1.5px solid #fbcfe8; font-weight:600; color:#db2777; background:#fff;"></select>
+        <label style="font-size:12.5px; font-weight:600; color:var(--muted);">
+          <input type="checkbox" id="slow-toggle" /> Speak Slowly
+        </label>
+      </div>
+
+      <div class="prerana-avatar-ring" id="prerana-ring">
+        <div class="prerana-photo-container">
+          <img src="/prerana-avatar" class="prerana-img" alt="Prerana" />
+          <div class="talking-lips"></div>
+        </div>
+      </div>
+
+      <div class="wave-visualizer">
+        <div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div>
+      </div>
+
+      <div style="font-weight:800; font-size:22px;">Prerana</div>
+      <div class="call-status-badge" id="call-status">Tap "Start Live Call" to talk with Prerana</div>
+
+      <div style="display:flex; gap:10px; justify-content:center; margin:8px 0;">
+        <button id="btn-start-call" onclick="toggleLiveCall()" class="btn-grad" style="width:auto; padding:13px 28px;">📞 Start Live Call with Prerana</button>
+      </div>
+
+      <div class="live-captions" id="live-captions">
+        <div><b>👩‍🏫 Prerana:</b> Namaskara! Tap <b>Start Live Call</b> and speak to me—watch my lips move and let's practice English together!</div>
+      </div>
+
+      <div id="live-correction-box"></div>
+
+      <div style="display:flex; gap:8px; margin-top:10px;">
+        <input type="text" id="live-text-fallback" placeholder="Or type a message to Prerana anytime..." style="flex:1; padding:11px 14px; border-radius:999px; border:1.5px solid #fbcfe8;" onkeydown="if(event.key==='Enter') sendLiveText()" />
+        <button onclick="sendLiveText()" style="background:linear-gradient(135deg,#8b5cf6,#ec4899); color:#fff; border:none; border-radius:999px; padding:0 20px; font-weight:700; cursor:pointer;">Send</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. HOME DASHBOARD TAB -->
+  <div id="tab-home" class="hidden">
+    <div class="week-strip">
+      <div style="font-weight:700; font-size:14px; text-align:center;" id="month-label">December 2026</div>
+      <div class="week-days" id="week-days"></div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card-lavender">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <div>
+            <div style="font-weight:800; font-size:18px;">Talk Live with Prerana</div>
+            <div style="font-size:13px; color:#6b21a8; margin-top:4px;">Live voice call • Lip-sync avatar • Instant feedback</div>
+          </div>
+          <img src="/prerana-avatar" style="width:62px; height:62px; border-radius:50%; object-fit:cover; object-position:center 22%; border:2.5px solid #db2777;" />
+        </div>
+        <button class="btn-white" onclick="openTab('live')">Start Live Voice Call →</button>
+      </div>
+
+      <div class="card-peach">
+        <div style="font-weight:800; font-size:18px;" id="home-rec-title">English For Today</div>
+        <div style="font-size:13px; color:#9a3412; margin-top:4px;" id="home-rec-sub">1. Nouns & Daily Vocabulary</div>
+        <button class="btn-white" onclick="openTab('learn')">Continue Lesson →</button>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <h3 style="margin:0;">My Accuracy</h3>
+          <span style="font-size:12px; color:var(--muted); font-weight:600;">This Month</span>
+        </div>
+        <div class="rings-wrap">
+          <svg width="150" height="150" viewBox="0 0 150 150">
+            <circle cx="75" cy="75" r="62" fill="none" stroke="#fce7f3" stroke-width="10"/>
+            <circle id="ring-pron" cx="75" cy="75" r="62" fill="none" stroke="#f472b6" stroke-width="10" stroke-dasharray="390" stroke-dashoffset="80" stroke-linecap="round" transform="rotate(-90 75 75)"/>
+            <circle cx="75" cy="75" r="48" fill="none" stroke="#ede9fe" stroke-width="10"/>
+            <circle id="ring-list" cx="75" cy="75" r="48" fill="none" stroke="#8b5cf6" stroke-width="10" stroke-dasharray="301" stroke-dashoffset="60" stroke-linecap="round" transform="rotate(-90 75 75)"/>
+            <circle cx="75" cy="75" r="34" fill="none" stroke="#dcfce7" stroke-width="10"/>
+            <circle id="ring-gram" cx="75" cy="75" r="34" fill="none" stroke="#10b981" stroke-width="10" stroke-dasharray="213" stroke-dashoffset="45" stroke-linecap="round" transform="rotate(-90 75 75)"/>
+            <circle cx="75" cy="75" r="20" fill="none" stroke="#fef3c7" stroke-width="10"/>
+            <circle id="ring-speak" cx="75" cy="75" r="20" fill="none" stroke="#f59e0b" stroke-width="10" stroke-dasharray="125" stroke-dashoffset="25" stroke-linecap="round" transform="rotate(-90 75 75)"/>
+          </svg>
+          <div>
+            <div class="legend-item"><span class="dot" style="background:#f59e0b;"></span> Speaking: <span id="acc-speak">82%</span></div>
+            <div class="legend-item"><span class="dot" style="background:#8b5cf6;"></span> Listening: <span id="acc-list">86%</span></div>
+            <div class="legend-item"><span class="dot" style="background:#10b981;"></span> Grammar: <span id="acc-gram">85%</span></div>
+            <div class="legend-item"><span class="dot" style="background:#f472b6;"></span> Pronunciation: <span id="acc-pron">84%</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <h3 style="margin:0;">Weekly Activity</h3>
+          <span style="font-size:12px; color:#3b82f6; font-weight:700;" id="total-hours">0.5 Hours</span>
+        </div>
+        <div class="bar-chart" id="weekly-bars"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. LEARN TAB -->
+  <div id="tab-learn" class="hidden">
+    <div style="display:flex; gap:8px; margin-bottom:14px;">
+      <button onclick="switchLearn('vocab')" id="sub-vocab" style="flex:1; padding:11px; border-radius:999px; border:none; background:linear-gradient(135deg,#8b5cf6,#ec4899); color:#fff; font-weight:700; cursor:pointer;">📚 10 Daily Words</button>
+      <button onclick="switchLearn('grammar')" id="sub-gram" style="flex:1; padding:11px; border-radius:999px; border:none; background:#fff; color:#64748b; font-weight:700; cursor:pointer;">📘 Grammar Lessons</button>
+    </div>
+    <div id="view-vocab" class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <h3 style="margin:0;">Daily Vocabulary Cards</h3>
+        <button onclick="loadVocab()" style="background:#fce7f3; color:#db2777; border:none; border-radius:999px; padding:8px 14px; font-weight:700; cursor:pointer;">🔄 Refresh</button>
+      </div>
+      <div id="vocab-cards" class="grid-2">Loading words...</div>
+    </div>
+    <div id="view-grammar" class="hidden">
+      <div id="grammar-lesson-box" class="card hidden"></div>
+      <div id="grammar-cards" class="grid-2"></div>
+    </div>
+  </div>
+
+  <!-- 4. QUIZZES & WRITING TAB -->
+  <div id="tab-practice" class="hidden">
+    <div class="quiz-header-pink">
+      <div style="font-size:12px; opacity:0.9;">Interactive Tests & Writing Coach</div>
+      <h2 style="margin:4px 0 10px;">Grammar & Vocabulary Quizzes</h2>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button onclick="startQuiz('grammar')" style="background:#fff; color:#ec4899; border:none; border-radius:999px; padding:8px 16px; font-weight:700; cursor:pointer;">Grammar Quiz</button>
+        <button onclick="startQuiz('vocabulary')" style="background:#fff; color:#ec4899; border:none; border-radius:999px; padding:8px 16px; font-weight:700; cursor:pointer;">Vocabulary Quiz</button>
+        <button onclick="startQuiz('sentence order')" style="background:#fff; color:#ec4899; border:none; border-radius:999px; padding:8px 16px; font-weight:700; cursor:pointer;">Word Order Quiz</button>
+      </div>
+    </div>
+    <div id="quiz-area" class="card">Tap any quiz button above to test your English with instant green/red feedback!</div>
+
+    <div class="card">
+      <h3 style="margin-top:0;">✍️ AI Writing Checker</h3>
+      <textarea id="write-box" rows="4" placeholder="Write a diary entry, paragraph, or email here for Prerana to check..." style="width:100%; padding:12px; border-radius:16px; border:1.5px solid #f3e8ff; font-size:14px;"></textarea>
+      <button class="btn-grad" onclick="checkWriting()">Check My Writing ✨</button>
+      <div id="write-feedback" style="margin-top:12px;"></div>
+    </div>
+  </div>
+
+  <!-- 5. PROFILE & PROGRESS TAB -->
+  <div id="tab-profile" class="hidden">
+    <div class="card">
+      <h3 style="margin-top:0;">Monitor Your Learning Journey</h3>
+      <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:10px; text-align:center; margin-bottom:16px;">
+        <div style="background:#fce7f3; padding:14px; border-radius:20px;"><div style="font-size:22px; font-weight:800; color:#db2777;" id="p-sessions">0</div><div style="font-size:12px;">Sessions</div></div>
+        <div style="background:#ffedd5; padding:14px; border-radius:20px;"><div style="font-size:22px; font-weight:800; color:#ea580c;" id="p-streak">1</div><div style="font-size:12px;">Days in a row</div></div>
+        <div style="background:#dbeafe; padding:14px; border-radius:20px;"><div style="font-size:22px; font-weight:800; color:#2563eb;" id="p-hours">0.5</div><div style="font-size:12px;">Hours</div></div>
+      </div>
+
+      <h4>Profile Settings</h4>
+      <input type="text" id="p-name" style="width:100%; padding:11px; border-radius:14px; border:1.5px solid #f3e8ff; margin-bottom:8px;" />
+      <select id="p-level" style="width:100%; padding:11px; border-radius:14px; border:1.5px solid #f3e8ff; margin-bottom:8px;">
+        <option>Beginner</option><option>Elementary</option><option>Intermediate</option><option>Upper-Intermediate</option><option>Advanced</option>
+      </select>
+      <input type="text" id="p-goal" style="width:100%; padding:11px; border-radius:14px; border:1.5px solid #f3e8ff; margin-bottom:12px;" />
+      <button class="btn-grad" onclick="saveProfile()">Save Profile</button>
+      <button onclick="logout()" style="width:100%; margin-top:10px; padding:11px; border-radius:999px; border:1.5px solid #f3e8ff; background:#fff; font-weight:700; cursor:pointer;">Log Out</button>
+    </div>
+  </div>
+</div>
+
+<div id="nav-bar" class="bottom-nav hidden">
+  <button class="nav-btn" id="n-home" onclick="openTab('home')">🏠 Home</button>
+  <button class="nav-btn" id="n-learn" onclick="openTab('learn')">📚 Learn</button>
+  <button class="nav-live-orb" onclick="openTab('live')" title="Talk Live with Prerana">
+    <img src="/prerana-avatar" style="width:100%; height:100%; object-fit:cover; object-position:center 22%;" />
+  </button>
+  <button class="nav-btn" id="n-practice" onclick="openTab('practice')">📝 Quiz</button>
+  <button class="nav-btn" id="n-profile" onclick="openTab('profile')">📊 Stats</button>
+</div>
+
+<script>
+  let mode = 'login';
+  let token = localStorage.getItem('prerana_token') || '';
+  let state = null;
+  let liveCallActive = false;
+  let recognition = null;
+  let liveHistory = [];
+  let selectedFemaleVoice = null;
+
+  function loadVoices() {
+    const voices = window.speechSynthesis.getVoices();
+    selectedFemaleVoice =
+      voices.find(v => /Neerja|Heera|Zira|Aria|Jenny|Samantha|Google UK English Female|Female/i.test(v.name)) ||
+      voices.find(v => v.lang.startsWith('en'));
+  }
+  if ('speechSynthesis' in window) {
+    loadVoices();
+    window.speechSynthesis.onvoiceschanged = loadVoices;
+  }
+
+  function setAuthMode(m) {
+    mode = m;
+    document.getElementById('signup-extra').classList.toggle('hidden', m === 'login');
+    document.getElementById('btn-mode-login').style.background = m === 'login' ? '#fce7f3' : '#f8fafc';
+    document.getElementById('btn-mode-signup').style.background = m === 'signup' ? '#fce7f3' : '#f8fafc';
+  }
+
+  async function api(url, method = 'GET', body = null) {
+    const opts = { method, headers: { 'Content-Type': 'application/json' } };
+    if (token) opts.headers['Authorization'] = 'Bearer ' + token;
+    if (body) opts.body = JSON.stringify(body);
+    const r = await fetch(url, opts);
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.detail || 'Error');
+    return d;
+  }
+
+  async function doAuth() {
+    try {
+      const email = document.getElementById('in-email').value;
+      const password = document.getElementById('in-pass').value;
+      let res;
+      if (mode === 'signup') {
+        res = await api('/api/auth/signup', 'POST', {
+          name: document.getElementById('in-name').value || 'Harini',
+          email, password,
+          level: document.getElementById('in-level').value,
+          goal: document.getElementById('in-goal').value
+        });
+      } else {
+        res = await api('/api/auth/login', 'POST', { email, password });
+      }
+      token = res.token;
+      localStorage.setItem('prerana_token', token);
+      await loadHome();
+    } catch (e) { document.getElementById('auth-err').innerText = e.message; }
+  }
+
+  function logout() {
+    localStorage.removeItem('prerana_token');
+    token = '';
+    location.reload();
+  }
+
+  async function loadHome() {
+    try {
+      state = await api('/api/dashboard');
+      document.getElementById('auth-screen').classList.add('hidden');
+      document.getElementById('app-shell').classList.remove('hidden');
+      document.getElementById('nav-bar').classList.remove('hidden');
+
+      const u = state.user;
+      const s = state.stats;
+      document.getElementById('hdr-name').innerText = u.name;
+      document.getElementById('avatar-initial').innerText = u.name[0].toUpperCase();
+      document.getElementById('hdr-streak').innerText = `🔥 ${u.streak} Days`;
+      document.getElementById('home-rec-sub').innerText = state.recommended_lesson.title;
+
+      const now = new Date();
+      document.getElementById('month-label').innerText = now.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+      const dayNames = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
+      let stripHtml = '';
+      for (let i = -3; i <= 3; i++) {
+        const d = new Date(); d.setDate(now.getDate() + i);
+        stripHtml += `<div class="day-pill ${i === 0 ? 'today' : ''}"><div>${dayNames[d.getDay()]}</div><div style="margin-top:4px;">${d.getDate()}</div></div>`;
+      }
+      document.getElementById('week-days').innerHTML = stripHtml;
+
+      const acc = s.accuracy;
+      document.getElementById('acc-speak').innerText = acc.speaking + '%';
+      document.getElementById('acc-list').innerText = acc.listening + '%';
+      document.getElementById('acc-gram').innerText = acc.grammar + '%';
+      document.getElementById('acc-pron').innerText = acc.pronunciation + '%';
+      document.getElementById('ring-pron').setAttribute('stroke-dashoffset', 390 - (390 * acc.pronunciation / 100));
+      document.getElementById('ring-list').setAttribute('stroke-dashoffset', 301 - (301 * acc.listening / 100));
+      document.getElementById('ring-gram').setAttribute('stroke-dashoffset', 213 - (213 * acc.grammar / 100));
+      document.getElementById('ring-speak').setAttribute('stroke-dashoffset', 125 - (125 * acc.speaking / 100));
+
+      document.getElementById('total-hours').innerText = s.hours + ' Hours';
+      document.getElementById('weekly-bars').innerHTML = s.weekly_bars.map(b => {
+        const h = Math.min(100, Math.max(18, b.mins * 1.6));
+        return `<div class="bar-col"><span style="font-size:11px; color:#64748b;">${b.mins}</span><div class="bar-stick" style="height:${h}px;"></div><span style="font-size:12px; font-weight:700;">${b.label}</span></div>`;
+      }).join('');
+
+      document.getElementById('live-scenario').innerHTML = state.scenarios.map(sc => `<option>${sc}</option>`).join('');
+      document.getElementById('grammar-cards').innerHTML = state.grammar_topics.map(g => `
+        <div class="card" style="cursor:pointer; margin-bottom:0;" onclick="openGrammar('${g.id}')">
+          <div style="font-weight:800; color:#db2777;">${state.completed_ids.includes(g.id) ? '✅ ' : ''}${g.title}</div>
+          <div style="font-size:13px; color:#64748b; margin-top:4px;">${g.summary}</div>
+        </div>`).join('');
+
+      document.getElementById('p-sessions').innerText = s.sessions;
+      document.getElementById('p-streak').innerText = u.streak;
+      document.getElementById('p-hours').innerText = s.hours;
+      document.getElementById('p-name').value = u.name;
+      document.getElementById('p-level').value = u.level;
+      document.getElementById('p-goal').value = u.goal;
+    } catch (e) { logout(); }
+  }
+
+  function openTab(t) {
+    ['home', 'live', 'learn', 'practice', 'profile'].forEach(id => {
+      document.getElementById('tab-' + id).classList.toggle('hidden', id !== t);
+      const nb = document.getElementById('n-' + id);
+      if (nb) nb.classList.toggle('active', id === t);
+    });
+    if (t === 'learn') loadVocab();
+  }
+
+  function setAvatarState(stateName) {
+    const ring = document.getElementById('prerana-ring');
+    const stage = document.getElementById('live-stage-box');
+    ring.classList.remove('speaking', 'listening');
+    stage.classList.remove('speaking', 'listening');
+    if (stateName) {
+      ring.classList.add(stateName);
+      stage.classList.add(stateName);
+    }
+  }
+
+  function speakAsPrerana(text, onDoneCallback = null) {
+    if (!('speechSynthesis' in window)) {
+      if (onDoneCallback) onDoneCallback();
+      return;
+    }
+    window.speechSynthesis.cancel();
+    setAvatarState('speaking');
+    document.getElementById('call-status').innerText = '🗣️ Prerana is speaking...';
+
+    const u = new SpeechSynthesisUtterance(text);
+    if (selectedFemaleVoice) u.voice = selectedFemaleVoice;
+    u.pitch = 1.12;
+    u.rate = document.getElementById('slow-toggle').checked ? 0.80 : 1.02;
+    u.onend = () => {
+      setAvatarState('');
+      if (onDoneCallback) onDoneCallback();
+    };
+    window.speechSynthesis.speak(u);
+  }
+
+  function toggleLiveCall() {
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRec) {
+      alert("Please use Google Chrome or Microsoft Edge for live voice calls!");
+      return;
+    }
+    const btn = document.getElementById('btn-start-call');
+    if (!liveCallActive) {
+      liveCallActive = true;
+      btn.innerText = '📴 End Live Call';
+      btn.style.background = '#ef4444';
+      const greeting = `Hi ${state.user.name}! I am Prerana. How was your day today? Tell me in English!`;
+      addCaption('👩‍🏫 Prerana', greeting);
+      speakAsPrerana(greeting, () => {
+        if (liveCallActive) startListeningTurn();
+      });
+    } else {
+      liveCallActive = false;
+      btn.innerText = '📞 Start Live Call with Prerana';
+      btn.style.background = 'linear-gradient(135deg, #8b5cf6, #ec4899)';
+      window.speechSynthesis.cancel();
+      if (recognition) try { recognition.stop(); } catch (e) {}
+      setAvatarState('');
+      document.getElementById('call-status').innerText = 'Call ended. Tap Start Live Call anytime!';
+    }
+  }
+
+  function startListeningTurn() {
+    if (!liveCallActive) return;
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    recognition = new SpeechRec();
+    recognition.lang = 'en-IN';
+    recognition.interimResults = false;
+
+    setAvatarState('listening');
+    document.getElementById('call-status').innerText = '👂 Listening to you... Speak now!';
+
+    recognition.onresult = async (e) => {
+      const spokenText = e.results[0][0].transcript;
+      setAvatarState('');
+      document.getElementById('call-status').innerText = '⚡ Prerana is replying...';
+      await handleUserLiveUtterance(spokenText);
+    };
+
+    recognition.onerror = () => {
+      setAvatarState('');
+      if (liveCallActive) setTimeout(startListeningTurn, 500);
+    };
+
+    recognition.start();
+  }
+
+  async function handleUserLiveUtterance(text) {
+    addCaption(`🧑 ${state.user.name}`, text);
+    liveHistory.push({ role: 'learner', text });
+    const scenario = document.getElementById('live-scenario').value;
+    const res = await api('/api/speak', 'POST', { user_text: text, scenario, history: liveHistory });
+    liveHistory.push({ role: 'teacher', text: res.teacher_reply });
+
+    addCaption('👩‍🏫 Prerana', res.teacher_reply);
+
+    const fixBox = document.getElementById('live-correction-box');
+    if (res.has_mistake) {
+      fixBox.innerHTML = `<div class="gentle-fix">
+        <div><b>What you said:</b> "${res.what_you_said}"</div>
+        <div style="color:#059669; margin-top:3px;"><b>Better way:</b> "${res.correct_sentence}"</div>
+        <div style="margin-top:3px; color:#78350f;"><b>Tip:</b> ${res.explanation}</div>
+      </div>`;
+    } else {
+      fixBox.innerHTML = `<div class="gentle-fix" style="border-color:#10b981; background:#ecfdf5;">✅ Great sentence! ${res.explanation || 'Keep speaking with confidence!'}</div>`;
+    }
+
+    speakAsPrerana(res.teacher_reply, () => {
+      if (liveCallActive) startListeningTurn();
+    });
+    loadHome();
+  }
+
+  async function sendLiveText() {
+    const inp = document.getElementById('live-text-fallback');
+    const t = inp.value.trim();
+    if (!t) return;
+    inp.value = '';
+    await handleUserLiveUtterance(t);
+  }
+
+  function addCaption(who, msg) {
+    const box = document.getElementById('live-captions');
+    box.innerHTML += `<div style="margin-bottom:8px;"><b>${who}:</b> ${msg}</div>`;
+    box.scrollTop = box.scrollHeight;
+  }
+
+  function switchLearn(s) {
+    document.getElementById('view-vocab').classList.toggle('hidden', s !== 'vocab');
+    document.getElementById('view-grammar').classList.toggle('hidden', s !== 'grammar');
+    document.getElementById('sub-vocab').style.background = s === 'vocab' ? 'linear-gradient(135deg,#8b5cf6,#ec4899)' : '#fff';
+    document.getElementById('sub-vocab').style.color = s === 'vocab' ? '#fff' : '#64748b';
+    document.getElementById('sub-gram').style.background = s === 'grammar' ? 'linear-gradient(135deg,#8b5cf6,#ec4899)' : '#fff';
+    document.getElementById('sub-gram').style.color = s === 'grammar' ? '#fff' : '#64748b';
+  }
+
+  async function loadVocab() {
+    const data = await api('/api/vocab/daily');
+    document.getElementById('vocab-cards').innerHTML = data.today_words.map(w => `
+      <div style="background:#faf5ff; padding:14px; border-radius:18px; border:1px solid #f3e8ff;">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <b style="font-size:17px; color:#7c3aed;">${w.word}</b>
+          <button onclick="speakAsPrerana('${w.word}')" style="border:none; background:#fce7f3; color:#db2777; border-radius:999px; padding:4px 10px; cursor:pointer;">🔊</button>
+        </div>
+        <div style="font-size:13.5px; margin:4px 0;">${w.meaning}</div>
+        <div style="font-size:12.5px; color:#64748b;"><i>"${w.example}"</i></div>
+      </div>`).join('');
+  }
+
+  async function openGrammar(id) {
+    const box = document.getElementById('grammar-lesson-box');
+    box.classList.remove('hidden');
+    box.innerHTML = 'Preparing lesson...';
+    const d = await api('/api/grammar/' + id);
+    box.innerHTML = `<h3 style="margin-top:0; color:#db2777;">${d.title}</h3><p>${d.explanation}</p>
+      <ul>${d.rules.map(r => `<li>${r}</li>`).join('')}</ul>
+      ${d.examples.map(e => `<div style="background:#faf5ff; padding:10px; border-radius:12px; margin-bottom:6px;"><b>${e.sentence}</b><br><small>${e.note}</small></div>`).join('')}`;
+    loadHome();
+  }
+
+  async function startQuiz(type) {
+    const area = document.getElementById('quiz-area');
+    area.innerHTML = 'Generating interactive quiz...';
+    const d = await api('/api/quiz/' + encodeURIComponent(type));
+    window.curQuiz = d.questions;
+    area.innerHTML = d.questions.map((q, qi) => `
+      <div style="margin-bottom:16px;">
+        <div style="font-weight:700; margin-bottom:8px;">${qi + 1}. ${q.question}</div>
+        ${q.options.map((opt, oi) => `<div class="quiz-opt" id="qo_${qi}_${oi}" onclick="pickOpt(${qi}, ${oi})"><span>${opt}</span><span id="qi_${qi}_${oi}"></span></div>`).join('')}
+        <div id="qexp_${qi}" style="font-size:13px; margin-top:6px;"></div>
+      </div>`).join('');
+  }
+
+  function pickOpt(qi, oi) {
+    const q = window.curQuiz[qi];
+    q.options.forEach((_, idx) => {
+      const el = document.getElementById(`qo_${qi}_${idx}`);
+      el.classList.remove('correct', 'wrong');
+      document.getElementById(`qi_${qi}_${idx}`).innerText = '';
+    });
+    const picked = document.getElementById(`qo_${qi}_${oi}`);
+    const right = document.getElementById(`qo_${qi}_${q.answer_index}`);
+    if (oi === q.answer_index) {
+      picked.classList.add('correct');
+      document.getElementById(`qi_${qi}_${oi}`).innerText = '✓';
+    } else {
+      picked.classList.add('wrong');
+      document.getElementById(`qi_${qi}_${oi}`).innerText = '✕';
+      right.classList.add('correct');
+      document.getElementById(`qi_${qi}_${q.answer_index}`).innerText = '✓';
+    }
+    document.getElementById(`qexp_${qi}`).innerHTML = `<div style="background:#ecfdf5; color:#065f46; padding:10px; border-radius:12px;">${q.explanation}</div>`;
+    api('/api/quiz/submit', 'POST', { quiz_type: 'quiz', score: oi === q.answer_index ? 100 : 60 });
+  }
+
+  async function checkWriting() {
+    const text = document.getElementById('write-box').value.trim();
+    if (!text) return;
+    const fb = document.getElementById('write-feedback');
+    fb.innerHTML = 'Prerana is reviewing your writing...';
+    const d = await api('/api/practice/writing', 'POST', { category: 'Writing Practice', text });
+    fb.innerHTML = `<div class="gentle-fix" style="border-color:#ec4899; background:#fdf2f8;">
+      <b>Score: ${d.score}%</b> — ${d.encouragement}<br><br>
+      <b>Improved Version:</b><br>${d.improved_version}
+    </div>`;
+  }
+
+  async function saveProfile() {
+    await api('/api/profile/update', 'POST', {
+      name: document.getElementById('p-name').value,
+      level: document.getElementById('p-level').value,
+      goal: document.getElementById('p-goal').value
+    });
+    alert('Saved!');
+    loadHome();
+  }
+
+  if (token) loadHome();
+</script>
+</body>
+</html>
